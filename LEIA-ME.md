@@ -1,32 +1,23 @@
-# Coleta da TVBox (Brasil TV)
+# TVBox: coleta em 2 comandos
 
-`brtv-coleta.sh` roda em **Ubuntu e Android**, direto do pendrive FAT32, sem argumentos.
+Repo público mínimo: `github.com/cfigueiroa/tv-globinho-box` (`brtv-coleta.sh`, `preparar.sh`). As rodadas caem em `BRTV_BOX_<data>/` (com `MANIFESTO.txt`, sha256) e nas releases.
 
-## O que ele pega (em ordem de valor)
-
-1. `/sdcard/.properties` (e `.config`) — o `key_sn_token` dá a `userToken`, chave 3DES dos 430 blobs do cache (`runtime/scripts/decrypt_all.py <userToken>`).
-2. O diretório do app inteiro (`/data/data/com.interactive.brasiliptv` com root; no Ubuntu procura o pacote em qualquer lugar: waydroid, docker, adb).
-3. `dumpsys package`, `getprop`, `logcat`, `pm path`, `ip addr`, APKs atuais.
-4. `proc/<pid>/maps` do app vivo (para o terceiro dex).
-
-## Como rodar
-
-No Mac (pendrive encaixado):
+**1. No Mac** (pendrive FAT32 encaixado):
 
 ```
-cp ~/repos/tv-globinho/runtime/scripts/box/brtv-coleta.sh /Volumes/<PENDRIVE>/
-gh auth token > /Volumes/<PENDRIVE>/github-token.txt
+sh ~/repos/tv-globinho/runtime/scripts/box/preparar.sh
 ```
 
-Na TVBox:
+Escreve `brtv-coleta.sh` + `github-token.txt` no pendrive e imprime o comando do passo 2.
+
+**2. Na TVBox** (pendrive encaixado, um comando):
 
 ```
-sh /media/$USER/<PENDRIVE>/brtv-coleta.sh        # Ubuntu
-sh /storage/XXXX-XXXX/brtv-coleta.sh             # Android
+sh /media/$USER/<PENDRIVE>/brtv-coleta.sh
 ```
 
-Sem token ele para no pendrive. Com token ele sobe sozinho em `github.com/cfigueiroa/tv-globinho-box` (git se houver; senão release via curl).
+Ubuntu sem pendrive de script: `curl -fsSL https://raw.githubusercontent.com/cfigueiroa/tv-globinho-box/main/brtv-coleta.sh | sh`.
 
-## Depois
+O script acha o pendrive sozinho, tenta root, pega `/sdcard/.properties` (`key_sn_token` → `userToken` → 430 blobs), a pasta inteira do app (`/data/data/...` com root; no Ubuntu procura o pacote em waydroid/docker/adb), `dumpsys`/`getprop`/`logcat`/`pm path`/APKs/`proc/<pid>/maps`, grava `MANIFESTO.txt` + `.tar.gz` no pendrive e **sobe no repo público** quando há token. Sem token, fica no pendrive.
 
-Aviso o Claude (ou: `adb pull` / `git clone`). Ele roda `decrypt_all.py` e fecha os 430 blobs.
+**3.** O Claude puxa (`git clone`, público) e roda `decrypt_all.py`.

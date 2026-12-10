@@ -1,21 +1,13 @@
 # tv-globinho-box
 
-Evidências coletadas na TVBox (Brasil TV) pela perícia. Cada rodada é a pasta `BRTV_BOX_<data>/` (com `MANIFESTO.txt`, sha256) e o `.tar.gz` nas releases.
-
-## Como usar
-
-No Mac, com o pendrive FAT32 encaixado:
+Repo público mínimo da coleta da TVBox (Brasil TV). Cada rodada é a pasta `BRTV_BOX_<data>/` (com `MANIFESTO.txt`, sha256) e o `.tar.gz` nas releases.
 
 ```
-cp ~/repos/tv-globinho/runtime/scripts/box/brtv-coleta.sh /Volumes/<PENDRIVE>/
-gh auth token > /Volumes/<PENDRIVE>/github-token.txt
+# 1. no Mac, com o pendrive FAT32 encaixado
+sh ~/repos/tv-globinho/runtime/scripts/box/preparar.sh
+
+# 2. na TVBox, com o pendrive encaixado
+sh /media/$USER/<PENDRIVE>/brtv-coleta.sh
 ```
 
-Na TVBox:
-
-```
-sh /media/$USER/<PENDRIVE>/brtv-coleta.sh        # Ubuntu
-sh /storage/XXXX-XXXX/brtv-coleta.sh             # Android
-```
-
-Sem token ele para no pendrive; com token sobe aqui sozinho. O que ele pega está em `LEIA-ME.md`. Script-fonte: `runtime/scripts/box/brtv-coleta.sh` no repo `tv-globinho`.
+`brtv-coleta.sh` roda em Ubuntu e Android, acha o pendrive sozinho, coleta os segredos (`/sdcard/.properties` → `key_sn_token` → `userToken`), a pasta do app, estado do sistema e APKs, e sobe aqui quando há token (`github-token.txt` no pendrive). Detalhes em `LEIA-ME.md`.
